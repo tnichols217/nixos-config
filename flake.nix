@@ -26,16 +26,12 @@
     impermanence = {
       url = "github:nix-community/impermanence";
     };
-    arion = {
-      url = "github:hercules-ci/arion";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
     nixos-generators = {
       url = "github:nix-community/nixos-generators";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    minecraft-arion = {
-      url = "github:tnichols217/nix-minecraft-server";
+    nix-minecraft = {
+      url = "github:Infinidoge/nix-minecraft";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     btf = {
@@ -173,6 +169,12 @@
         authelia = "auth.${addresses.default}";
         home-assistant = "hath.${addresses.default}";
         immich = "immich.${addresses.default}";
+        minecraft = "mc.${addresses.default}";
+        survival = "survival.${addresses.default}";
+        creative = "creative.${addresses.default}";
+        csds = "csds.${addresses.default}";
+        sil = "sil.${addresses.default}";
+        vaulthunters = "vh.${addresses.default}";
       };
       ports = {
         ssh = 2200;
@@ -191,6 +193,8 @@
         rkvm = 5258;
         home-assistant = 8123;
         immich = 2283;
+        frp = 7000;
+        geyser = 19132;
       };
       addressNumbers = {
         lidarr = "10";
@@ -274,7 +278,7 @@
                     modules = [
                       inputs.nixpkgs.nixosModules.readOnlyPkgs
                       { nixpkgs.pkgs = pAsus; }
-                    ] ++ mods ++ [ inputs.arion.nixosModules.arion ];
+                    ] ++ mods;
                   };
                   linode = inputs.nixpkgs.lib.nixosSystem {
                     specialArgs = fullAttrs // {

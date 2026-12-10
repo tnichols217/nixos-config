@@ -2,7 +2,7 @@
 {
   imports = [
     ./ASUS/acme.nix
-    ./ASUS/arion.nix
+    ./ASUS/minecraft.nix
     ./ASUS/cron.nix
     ./ASUS/hardware.nix
     ./ASUS/home-assistant.nix

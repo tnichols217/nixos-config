@@ -7,6 +7,8 @@
 }:
 
 {
+  imports = [ ./frp.nix ];
+
   networking.hostName = host-name;
 
   time.timeZone = "America/Toronto";

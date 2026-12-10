@@ -86,7 +86,7 @@ in
           listen 0.0.0.0:15565;
           include /var/lib/www-allow/allow.conf;
           proxy_timeout 20s;
-          proxy_pass localhost:25565;
+          proxy_pass 10.233.0.2:25565;
         }
       '';
       virtualHosts = {
