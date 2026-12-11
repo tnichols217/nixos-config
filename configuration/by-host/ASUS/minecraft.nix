@@ -377,7 +377,9 @@ in
           servers = {
             proxy = {
               enable = true;
-              package = pkgs.velocityServers.velocity;
+              package = pkgs.velocityServers.velocity.override {
+                jre_headless = pkgs.jdk25_headless;
+              };
               jvmOpts = "-Xms512M -Xmx1G -XX:+UseG1GC -Dvelocity.max-known-packs=320 -Dvelocity.max-plugin-message-payload-size=4194304";
 
               files = {
