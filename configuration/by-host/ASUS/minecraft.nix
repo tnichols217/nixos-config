@@ -1,4 +1,4 @@
-{ pkgs, inputs, lib, addresses, ... }:
+{ inputs, addresses, ... }:
 let
   # Kept stable so the bind-mounted data directory always has the same owner.
   minecraftUid = 980;
@@ -9,7 +9,7 @@ in
     autoStart = true;
     privateNetwork = true;
     hostAddress = "10.233.0.1";
-    localAddress = "10.233.0.2/24";
+    localAddress = "10.233.0.2";
 
     bindMounts."/var/lib/minecraft" = {
       hostPath = "/var/lib/minecraft";
