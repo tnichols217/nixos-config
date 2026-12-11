@@ -37,6 +37,10 @@
         "vb-+"
         "brwg"
       ];
+      # nftables does not expand iptables-style interface wildcards, so add
+      # the container subnet explicitly. This is what actually makes the
+      # minecraft container's outbound traffic get masqueraded.
+      internalIPs = [ "10.233.0.0/24" ];
       # internalIPs = [ "10.0.1.0/24" ];
       # internalInterfaces = [ "ve-sonarr" "ve-prowlarr" "ve-transmission" "ve-lidarr" "ve-jellyfin" "ve-radarr" "ve-readarr" ];
       enableIPv6 = true;
