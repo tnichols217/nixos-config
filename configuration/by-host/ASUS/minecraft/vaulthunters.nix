@@ -11,7 +11,7 @@
 { pkgs, lib, ... }:
 
 let
-  packVersion = "4.0.2";
+  packVersion = "4.0.3";
   forgeVersion = "1.18.2-40.3.11";
 
   # Kept stable so the bind-mounted data directory always has the same owner.

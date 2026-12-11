@@ -398,6 +398,7 @@ in
                   "online-mode" = false;
                   "force-key-authentication" = false;
                   "player-info-forwarding-mode" = "legacy";
+                  "forwarding-secret-file" = "forwarding.secret";
                   "announce-forge" = true;
                   servers = {
                     survival = "127.0.0.1:25566";
