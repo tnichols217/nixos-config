@@ -22,16 +22,16 @@ let
   dataDir = "/var/lib/minecraft/vaulthunters";
   serverPort = 25570;
 
-  # Official server pack: Vault Hunters Third Edition - Remastered 4.0.2,
-  # CurseForge project 1503412, file 10172873.
+  # Official server pack: Vault Hunters Third Edition - Remastered 4.0.3,
+  # CurseForge project 1503412, file 10203038.
   #
   # The official pack is only published on CurseForge (there is no Vault
   # Hunters modpack project on Modrinth), so nix-minecraft's
   # fetchModrinthModpack/fetchPackwizModpack helpers cannot be used.
   packZip = pkgs.fetchurl {
     name = "Vault-Hunters-3rd-Edition-remastered-${packVersion}-server-files.zip";
-    url = "https://mediafilez.forgecdn.net/files/10172/873/Vault-Hunters-3rd-Edition-remastered-${packVersion}-server-files.zip";
-    hash = "sha256-W1oNqyJ9N+Q/2q0nr/993oRJwWVti/cSGTEq3JfSNFI=";
+    url = "https://mediafilez.forgecdn.net/files/10203/38/Vault-Hunters-3rd-Edition-remastered-${packVersion}-server-files.zip";
+    hash = "sha256-z8wQ4ku6D0YL/H1VYdKdIsmUuF4EMgtnQT2qeHwis+8=";
   };
 
   # Unpack the server pack into the Nix store. The start script copies it into
