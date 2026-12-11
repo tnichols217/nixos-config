@@ -382,6 +382,13 @@ in
               };
               jvmOpts = "-Xms512M -Xmx1G -XX:+UseG1GC -Dvelocity.max-known-packs=320 -Dvelocity.max-plugin-message-payload-size=4194304";
 
+              # Geyser's NetherNet native library links against libcrypto and
+              # libstdc++; expose them to the proxy's JVM.
+              environment.LD_LIBRARY_PATH = pkgs.lib.makeLibraryPath [
+                pkgs.openssl
+                pkgs.stdenv.cc.cc.lib
+              ];
+
               files = {
                 "velocity.toml".value = {
                   "config-version" = "2.9";
@@ -392,15 +399,14 @@ in
                   "force-key-authentication" = false;
                   "player-info-forwarding-mode" = "legacy";
                   "announce-forge" = true;
-                  "ping-passthrough" = "DISABLED";
                   servers = {
                     survival = "127.0.0.1:25566";
                     creative = "127.0.0.1:25567";
                     csds = "127.0.0.1:25568";
                     sil = "127.0.0.1:25569";
                     vaulthunters = "127.0.0.1:25570";
+                    try = [ "survival" ];
                   };
-                  try = [ "survival" ];
                   "forced-hosts" = {
                     "${addresses.minecraft}" = [ "survival" ];
                     "${addresses.survival}" = [ "survival" ];
