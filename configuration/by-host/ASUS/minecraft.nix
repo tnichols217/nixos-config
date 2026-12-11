@@ -349,8 +349,18 @@ in
             "1.1.1.1"
             "9.9.9.9"
           ];
+          resolvconf.enable = false;
           firewall.enable = false;
         };
+
+        # The nspawn init script copies the host's resolv.conf, which usually
+        # points at the host's systemd-resolved stub (127.0.0.53). Inside the
+        # container that address is the container's own loopback, so frpc cannot
+        # resolve the frps hostname. Pin a real resolver explicitly.
+        environment.etc."resolv.conf".text = ''
+          nameserver 1.1.1.1
+          nameserver 9.9.9.9
+        '';
 
         # Match the host-side bind mount owner.
         users.users.minecraft.uid = minecraftUid;
