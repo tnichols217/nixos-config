@@ -23,6 +23,7 @@
       systemd-oom.gid = 983;
       wpa_supplicant.gid = 982;
       rtkit.gid = 981;
+      dnsmasq.gid = 979;
     };
     users = {
       acme = {
@@ -57,6 +58,10 @@
         group = "wpa_supplicant";
       };
       rtkit.uid = 986;
+      dnsmasq = {
+        uid = 979;
+        group = "dnsmasq";
+      };
       soda.uid = 1000;
       tev.uid = 1001;
     };

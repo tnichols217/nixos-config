@@ -345,22 +345,24 @@ in
 
         networking = {
           useDHCP = false;
-          nameservers = [
-            "1.1.1.1"
-            "9.9.9.9"
-          ];
           resolvconf.enable = false;
           firewall.enable = false;
         };
 
-        # The nspawn init script copies the host's resolv.conf, which usually
-        # points at the host's systemd-resolved stub (127.0.0.53). Inside the
-        # container that address is the container's own loopback, so frpc cannot
-        # resolve the frps hostname. Pin a real resolver explicitly.
-        environment.etc."resolv.conf".text = ''
-          nameserver 1.1.1.1
-          nameserver 9.9.9.9
-        '';
+        # The nspawn init script copies the host's resolv.conf, which points at
+        # the host's systemd-resolved stub (127.0.0.53). That address is the
+        # container's own loopback, so write a resolver that points at the
+        # host-side dnsmasq on the veth gateway instead.
+        systemd.services.container-resolvconf = {
+          description = "Write resolv.conf pointing at the host's dnsmasq";
+          wantedBy = [ "multi-user.target" ];
+          before = [ "network-online.target" ];
+          serviceConfig.Type = "oneshot";
+          script = ''
+            rm -f /etc/resolv.conf
+            printf 'nameserver 10.233.0.1\noptions edns0\n' > /etc/resolv.conf
+          '';
+        };
 
         # Match the host-side bind mount owner.
         users.users.minecraft.uid = minecraftUid;
@@ -538,6 +540,8 @@ in
       chain input {
         type filter hook input priority -10; policy accept;
         iifname "ve-minecraft" ct state established,related accept
+        iifname "ve-minecraft" udp dport 53 accept
+        iifname "ve-minecraft" tcp dport 53 accept
         iifname "ve-minecraft" drop
       }
       chain forward {

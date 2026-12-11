@@ -39,8 +39,17 @@
       ];
       # internalIPs = [ "10.0.1.0/24" ];
       # internalInterfaces = [ "ve-sonarr" "ve-prowlarr" "ve-transmission" "ve-lidarr" "ve-jellyfin" "ve-radarr" "ve-readarr" ];
-      externalInterface = "enp7s0";
       enableIPv6 = true;
+    };
+  };
+
+  # DNS for the isolated minecraft container
+  services.dnsmasq = {
+    enable = true;
+    resolveLocalQueries = false;
+    settings = {
+      listen-address = [ "10.233.0.1" ];
+      no-hosts = true;
     };
   };
 
