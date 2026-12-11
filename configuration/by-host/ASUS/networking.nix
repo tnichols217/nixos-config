@@ -47,7 +47,9 @@
   services.dnsmasq = {
     enable = true;
     resolveLocalQueries = false;
+    alwaysKeepRunning = true;
     settings = {
+      "bind-dynamic" = true;
       listen-address = [ "10.233.0.1" ];
       no-hosts = true;
     };
