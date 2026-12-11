@@ -41,6 +41,12 @@ in
           hash = "sha256-fFemScOUhnLL7zWjuqj3OwRqxQnqj/pu4wCIkNNvLBc=";
         };
 
+        simpleReconnect = pkgs.fetchurl {
+          name = "SimpleReconnect.jar";
+          url = "https://cdn.modrinth.com/data/6ctLGR4Q/versions/qcFMObz9/SimpleReconnect-1.1.0.jar";
+          hash = "sha256-lpGfiPBRwuQ0tufgLJBeykWhe3vcXIzueOA4vtkD3Zk=";
+        };
+
         vanillaTweaks = import ./minecraft/vanilla-tweaks.nix { inherit pkgs; };
 
         jvmOpts = "-Xms2G -Xmx4G -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:+AlwaysPreTouch";
@@ -409,12 +415,12 @@ in
                     try = [ "survival" ];
                   };
                   "forced-hosts" = {
-                    "${addresses.minecraft}" = [ "survival" ];
                     "${addresses.survival}" = [ "survival" ];
                     "${addresses.creative}" = [ "creative" ];
                     "${addresses.csds}" = [ "csds" ];
                     "${addresses.sil}" = [ "sil" ];
                     "${addresses.vaulthunters}" = [ "vaulthunters" ];
+                    "vh.lan" = [ "vaulthunters" ];
                   };
                   advanced = {
                     "compression-threshold" = 256;
@@ -453,11 +459,27 @@ in
                   "passthrough-motd" = true;
                   "max-players" = 20;
                 };
+
+                "plugins/reconnect/config.yml".value = {
+                  debug = false;
+                  check-updates = false;
+                  message-on-reconnect = true;
+                  reconnect-message = [ "<gray>You were reconnected to <white>%server%</white>." ];
+                  not-available = true;
+                  not-available-message = [ "<gray>Unable to reconnect you to your last server." ];
+                  per-server-permission = false;
+                  blacklist = [];
+                  prevent-fallback = false;
+                  prevent-fallback-message = [];
+                  lite-bans-hook = false;
+                  storage.method = "yaml";
+                };
               };
 
               symlinks = {
                 "plugins/Geyser-Velocity.jar" = geyser;
                 "plugins/Ambassador.jar" = ambassador;
+                "plugins/SimpleReconnect.jar" = simpleReconnect;
               };
             };
 
@@ -557,6 +579,21 @@ in
         type filter hook forward priority -10; policy accept;
         iifname "ve-minecraft" ct state established,related accept
         iifname "ve-minecraft" ip daddr { 10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16 } drop
+      }
+    '';
+  };
+
+  # LAN shortcut: clients on enp15s0 can hit the ASUS LAN address directly
+  # instead of going out to the Linode and back through frp. Only the
+  # Minecraft and Geyser ports are DNAT'd into the container.
+  networking.nftables.tables.minecraft_lan = {
+    family = "inet";
+    content = ''
+      chain prerouting {
+        type nat hook prerouting priority dstnat; policy accept;
+        iifname "enp15s0" tcp dport 25565 dnat ip to 10.233.0.2:25565
+        iifname "enp15s0" tcp dport 19132 dnat ip to 10.233.0.2:19132
+        iifname "enp15s0" udp dport 19132 dnat ip to 10.233.0.2:19132
       }
     '';
   };
