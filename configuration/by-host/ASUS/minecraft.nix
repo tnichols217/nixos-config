@@ -412,6 +412,7 @@ in
                     csds = "127.0.0.1:25568";
                     sil = "127.0.0.1:25569";
                     vaulthunters = "127.0.0.1:25570";
+                    vaulthunters-skyblock = "127.0.0.1:25571";
                     try = [ "survival" ];
                   };
                   "forced-hosts" = {
@@ -420,6 +421,7 @@ in
                     "${addresses.csds}" = [ "csds" ];
                     "${addresses.sil}" = [ "sil" ];
                     "${addresses.vaulthunters}" = [ "vaulthunters" ];
+                    "${addresses.vhsb}" = [ "vaulthunters-skyblock" ];
                     "vh.lan" = [ "vaulthunters" ];
                   };
                   advanced = {

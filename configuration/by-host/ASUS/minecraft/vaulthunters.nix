@@ -1,26 +1,22 @@
-# Standalone Vault Hunters (Third Edition - Remastered) Forge server.
+# Standalone Vault Hunters (Third Edition - Remastered) Forge servers.
 #
 # This is a fragment for the `minecraft` container defined in
-# ../../minecraft.nix. It is imported there and exposed through the same
-# Velocity proxy via the Ambassador plugin; the proxy's frp tunnel is still the
-# only public connection.
+# ../../minecraft.nix. Two instances are defined:
+#   - normal world, exposed as vh.pigsgomoo.com
+#   - Sky Vaults, exposed as vhsb.pigsgomoo.com
 #
-# Vault Hunters is Minecraft 1.18.2 + Forge 40.3.11. nix-minecraft packages
-# Vanilla, Paper, Fabric, Quilt and NeoForge, but not legacy Forge, so this is
-# a plain systemd service rather than a services.minecraft-servers entry.
+# Both are Minecraft 1.18.2 + Forge 40.3.11. nix-minecraft packages Vanilla,
+# Paper, Fabric, Quilt and NeoForge, but not legacy Forge, so each is a plain
+# systemd service rather than a services.minecraft-servers entry.
 { pkgs, lib, ... }:
 
 let
   packVersion = "4.0.3";
   forgeVersion = "1.18.2-40.3.11";
 
-  # Kept stable so the bind-mounted data directory always has the same owner.
-  # These mirror the values used by the existing minecraft container.
+  # Kept stable so the bind-mounted data directories always have the same owner.
   minecraftUid = 980;
   minecraftGid = 980;
-
-  dataDir = "/var/lib/minecraft/vaulthunters";
-  serverPort = 25570;
 
   # Official server pack: Vault Hunters Third Edition - Remastered 4.0.3,
   # CurseForge project 1503412, file 10203038.
@@ -34,8 +30,8 @@ let
     hash = "sha256-z8wQ4ku6D0YL/H1VYdKdIsmUuF4EMgtnQT2qeHwis+8=";
   };
 
-  # Unpack the server pack into the Nix store. The start script copies it into
-  # the writable data directory once per pack version, so mods/configs can
+  # Unpack the server pack into the Nix store. Each start script copies it into
+  # its writable data directory once per pack version, so mods/configs can
   # still be edited at runtime.
   pack = pkgs.stdenvNoCC.mkDerivation {
     pname = "vault-hunters-remastered-server-files";
@@ -68,26 +64,6 @@ let
     url = "https://maven.minecraftforge.net/net/minecraftforge/forge/${forgeVersion}/forge-${forgeVersion}-installer.jar";
     hash = "sha256-VlDxnPH7oDFGqCHapXfrBYaEciGVstKmxv3lf78VeYg=";
   };
-
-  # Proxy Compatible Forge adds player-info forwarding (and command-argument
-  # wrapping) to Forge 1.18.2, which Velocity cannot do natively. Ambassador
-  # runs on the Velocity side. We stay on LEGACY forwarding because the Spigot
-  # backends use Velocity's legacy mode too; the VH server binds loopback.
-  pcf = pkgs.fetchurl {
-    name = "proxy-compatible-forge-1.3.1.jar";
-    url = "https://cdn.modrinth.com/data/vDyrHl8l/versions/qiZ49HIW/proxy-compatible-forge-1.3.1.jar";
-    hash = "sha256-6lQa/2J2lw2YUGllyOcb1K1zKUUvYxsvResI7epCUnE=";
-  };
-
-  pcfConfig = pkgs.writeText "proxy-compatible-forge.toml" ''
-    [forwarding]
-    enabled = true
-    mode = "LEGACY"
-    approvedProxyHosts = [ "127.0.0.1" ]
-
-    [crossStitch]
-    enabled = true
-  '';
 
   # Forge 40.3.11 output, installed once at build time.
   #
@@ -156,133 +132,191 @@ let
     };
   };
 
-  defaultServerProperties = pkgs.writeText "vault-hunters-server.properties" ''
-    allow-flight=true
-    difficulty=hard
-    enable-rcon=false
-    enforce-secure-profile=false
-    gamemode=survival
-    level-name=world
-    level-type=default
-    max-players=10
-    max-tick-time=-1
-    motd=Vault Hunters 3 Remastered ${packVersion}
-    network-compression-threshold=256
-    online-mode=false
-    prevent-proxy-connections=false
-    server-ip=127.0.0.1
-    server-port=${toString serverPort}
-    simulation-distance=6
-    spawn-protection=0
-    view-distance=8
-    white-list=false
+  # Proxy Compatible Forge adds player-info forwarding (and command-argument
+  # wrapping) to Forge 1.18.2, which Velocity cannot do natively. Ambassador
+  # runs on the Velocity side. We stay on LEGACY forwarding because the Spigot
+  # backends use Velocity's legacy mode too; the VH servers bind loopback.
+  pcf = pkgs.fetchurl {
+    name = "proxy-compatible-forge-1.3.1.jar";
+    url = "https://cdn.modrinth.com/data/vDyrHl8l/versions/qiZ49HIW/proxy-compatible-forge-1.3.1.jar";
+    hash = "sha256-6lQa/2J2lw2YUGllyOcb1K1zKUUvYxsvResI7epCUnE=";
+  };
+
+  pcfConfig = pkgs.writeText "proxy-compatible-forge.toml" ''
+    [forwarding]
+    enabled = true
+    mode = "LEGACY"
+    approvedProxyHosts = [ "127.0.0.1" ]
+
+    [crossStitch]
+    enabled = true
   '';
 
   jvmOpts = "-Xms4G -Xmx8G -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:MaxGCPauseMillis=200 -XX:+UnlockExperimentalVMOptions -XX:+DisableExplicitGC -XX:+AlwaysPreTouch -XX:G1NewSizePercent=30 -XX:G1MaxNewSizePercent=40 -XX:G1HeapRegionSize=8M -XX:G1ReservePercent=20 -XX:G1HeapWastePercent=5 -XX:G1MixedGCCountTarget=4 -XX:InitiatingHeapOccupancyPercent=15 -XX:G1MixedGCLiveThresholdPercent=90 -XX:G1RSetUpdatingPauseTimePercent=5 -XX:SurvivorRatio=32 -XX:+PerfDisableSharedMem -XX:MaxTenuringThreshold=1 -Dfml.readTimeout=120";
 
-  # `bin/vault-hunters`: prepare the writable data dir, then exec Forge.
-  vaultHuntersServer = pkgs.writeShellApplication {
-    name = "vault-hunters";
-    runtimeInputs = [ pkgs.coreutils ];
+  mkServer =
+    {
+      name,
+      dataDir,
+      serverPort,
+      motd,
+      worldType,
+      skyblock,
+    }:
+    let
+      defaultServerProperties = pkgs.writeText "${name}-server.properties" ''
+        allow-flight=true
+        difficulty=hard
+        enable-rcon=false
+        enforce-secure-profile=false
+        gamemode=survival
+        level-name=world
+        level-type=${worldType}
+        max-players=10
+        max-tick-time=-1
+        motd=${motd}
+        network-compression-threshold=256
+        online-mode=false
+        prevent-proxy-connections=false
+        server-ip=127.0.0.1
+        server-port=${toString serverPort}
+        simulation-distance=6
+        spawn-protection=0
+        view-distance=8
+        white-list=false
+      '';
 
-    text = ''
-      DATA_DIR="''${VAULT_HUNTERS_DATA_DIR:-${dataDir}}"
-      JVM_OPTS="''${VAULT_HUNTERS_JVM_OPTS:-${jvmOpts}}"
+      start = pkgs.writeShellApplication {
+        name = name;
+        runtimeInputs = [ pkgs.coreutils ];
 
-      if [ ! -d "$DATA_DIR" ]; then
-        echo "Data directory $DATA_DIR does not exist (expected it to be owned by the minecraft user)." >&2
-        exit 1
-      fi
+        text = ''
+          DATA_DIR="''${VAULT_HUNTERS_DATA_DIR:-${dataDir}}"
+          JVM_OPTS="''${VAULT_HUNTERS_JVM_OPTS:-${jvmOpts}}"
 
-      if [ ! -e "$DATA_DIR/.vh-pack-${packVersion}" ]; then
-        echo "Installing Vault Hunters ${packVersion} server files into $DATA_DIR..."
-        rm -rf \
-          "$DATA_DIR"/mods \
-          "$DATA_DIR"/config \
-          "$DATA_DIR"/defaultconfigs \
-          "$DATA_DIR"/scripts \
-          "$DATA_DIR"/patchouli_books \
-          "$DATA_DIR"/packmenu \
-          "$DATA_DIR"/fancymenu_data \
-          "$DATA_DIR"/vhsmp
-        cp -r --no-preserve=all ${pack}/. "$DATA_DIR"/
-        chmod -R u+w "$DATA_DIR"
-        touch "$DATA_DIR/.vh-pack-${packVersion}"
-      fi
+          if [ ! -d "$DATA_DIR" ]; then
+            echo "Data directory $DATA_DIR does not exist (expected it to be owned by the minecraft user)." >&2
+            exit 1
+          fi
 
-      printf 'eula=true\n' > "$DATA_DIR/eula.txt"
+          if [ ! -e "$DATA_DIR/.vh-pack-${packVersion}" ]; then
+            echo "Installing Vault Hunters ${packVersion} server files into $DATA_DIR..."
+            rm -rf \
+              "$DATA_DIR"/mods \
+              "$DATA_DIR"/config \
+              "$DATA_DIR"/defaultconfigs \
+              "$DATA_DIR"/scripts \
+              "$DATA_DIR"/patchouli_books \
+              "$DATA_DIR"/packmenu \
+              "$DATA_DIR"/fancymenu_data \
+              "$DATA_DIR"/vhsmp
+            cp -r --no-preserve=all ${pack}/. "$DATA_DIR"/
+            chmod -R u+w "$DATA_DIR"
+            touch "$DATA_DIR/.vh-pack-${packVersion}"
+          fi
 
-      # Velocity's forwarding and Forge's registry/command packets need the
-      # proxy bridge. Better Compatibility Checker changes the ping response in
-      # a way Velocity cannot parse, so PCF's compatibility guide recommends
-      # removing it from proxied servers.
-      mkdir -p "$DATA_DIR/mods" "$DATA_DIR/config"
-      install -m 0644 ${pcf} "$DATA_DIR/mods/proxy-compatible-forge.jar"
-      install -m 0644 ${pcfConfig} "$DATA_DIR/config/proxy-compatible-forge.toml"
-      rm -f "$DATA_DIR"/mods/BetterCompatibilityChecker-*.jar
+          printf 'eula=true\n' > "$DATA_DIR/eula.txt"
 
-      if [ ! -e "$DATA_DIR/server.properties" ]; then
-        cp ${defaultServerProperties} "$DATA_DIR/server.properties"
-        chmod u+w "$DATA_DIR/server.properties"
-      fi
+          # Velocity's forwarding and Forge's registry/command packets need the
+          # proxy bridge. Better Compatibility Checker changes the ping response
+          # in a way Velocity cannot parse, so PCF's compatibility guide
+          # recommends removing it from proxied servers.
+          mkdir -p "$DATA_DIR/mods" "$DATA_DIR/config"
+          install -m 0644 ${pcf} "$DATA_DIR/mods/proxy-compatible-forge.jar"
+          install -m 0644 ${pcfConfig} "$DATA_DIR/config/proxy-compatible-forge.toml"
+          rm -f "$DATA_DIR"/mods/BetterCompatibilityChecker-*.jar
 
-      read -r -a JVM_ARGS <<< "$JVM_OPTS"
+          ${lib.optionalString skyblock ''
+            # Match the pack's setup script: Sky Vaults disables Terralith.
+            for f in "$DATA_DIR"/mods/*terralith*; do
+              [ -e "$f" ] || continue
+              case "$f" in
+                *.disabled) ;;
+                *) mv "$f" "$f.disabled" ;;
+              esac
+            done
+          ''}
 
-      cd "$DATA_DIR"
-      exec ${forgeServer}/bin/minecraft-server "''${JVM_ARGS[@]}" "$@"
-    '';
+          if [ ! -e "$DATA_DIR/server.properties" ]; then
+            cp ${defaultServerProperties} "$DATA_DIR/server.properties"
+            chmod u+w "$DATA_DIR/server.properties"
+          fi
+
+          read -r -a JVM_ARGS <<< "$JVM_OPTS"
+
+          cd "$DATA_DIR"
+          exec ${forgeServer}/bin/minecraft-server "''${JVM_ARGS[@]}" "$@"
+        '';
+      };
+    in
+    {
+      systemd.tmpfiles.rules = [
+        "d ${dataDir} 0770 ${toString minecraftUid} ${toString minecraftGid} -"
+      ];
+
+      systemd.services.${name} = {
+        description = "${motd} (Minecraft 1.18.2 / Forge ${forgeVersion})";
+        wantedBy = [ "multi-user.target" ];
+        after = [ "network.target" ];
+        environment.HOME = dataDir;
+
+        serviceConfig = {
+          Type = "simple";
+          User = "minecraft";
+          Group = "minecraft";
+          WorkingDirectory = dataDir;
+          ExecStart = "${start}/bin/${name}";
+
+          Restart = "always";
+          RestartSec = 10;
+          TimeoutStopSec = "120s";
+          # Forge shuts down cleanly on SIGINT.
+          KillSignal = "SIGINT";
+          SuccessExitStatus = [ 0 130 ];
+          LimitNOFILE = 65536;
+          UMask = "0007";
+
+          # The container is already isolated; keep the server from writing
+          # outside its own data directory.
+          NoNewPrivileges = true;
+          PrivateTmp = true;
+          ProtectHome = true;
+          ProtectSystem = "strict";
+          ReadWritePaths = [ dataDir ];
+          PrivateDevices = true;
+          ProtectKernelTunables = true;
+          ProtectKernelModules = true;
+          ProtectControlGroups = true;
+          RestrictAddressFamilies = [
+            "AF_INET"
+            "AF_INET6"
+            "AF_UNIX"
+          ];
+          RestrictNamespaces = true;
+          LockPersonality = true;
+          CapabilityBoundingSet = [ "" ];
+        };
+      };
+
+      environment.systemPackages = [ start ];
+    };
+
+  normal = mkServer {
+    name = "minecraft-vaulthunters";
+    dataDir = "/var/lib/minecraft/vaulthunters";
+    serverPort = 25570;
+    motd = "Vault Hunters 3 Remastered ${packVersion}";
+    worldType = "default";
+    skyblock = false;
+  };
+
+  skyblock = mkServer {
+    name = "minecraft-vaulthunters-skyblock";
+    dataDir = "/var/lib/minecraft/vaulthunters-skyblock";
+    serverPort = 25571;
+    motd = "Vault Hunters 3 Remastered Skyblock ${packVersion}";
+    worldType = "the_vault:sky_vaults";
+    skyblock = true;
   };
 in
-{
-  # The existing container creates this user/group through nix-minecraft. The
-  # service only needs them to exist, which the parent module guarantees.
-  systemd.tmpfiles.rules = [
-    "d ${dataDir} 0770 ${toString minecraftUid} ${toString minecraftGid} -"
-  ];
-
-  systemd.services.minecraft-vaulthunters = {
-    description = "Vault Hunters 3 Remastered ${packVersion} (Minecraft 1.18.2 / Forge ${forgeVersion})";
-    wantedBy = [ "multi-user.target" ];
-    after = [ "network.target" ];
-    environment.HOME = dataDir;
-
-    serviceConfig = {
-      Type = "simple";
-      User = "minecraft";
-      Group = "minecraft";
-      WorkingDirectory = dataDir;
-      ExecStart = "${vaultHuntersServer}/bin/vault-hunters";
-
-      Restart = "always";
-      RestartSec = 10;
-      TimeoutStopSec = "120s";
-      # Forge shuts down cleanly on SIGINT.
-      KillSignal = "SIGINT";
-      SuccessExitStatus = [ 0 130 ];
-      LimitNOFILE = 65536;
-      UMask = "0007";
-
-      # The container is already isolated; keep the server from writing
-      # outside its own data directory.
-      NoNewPrivileges = true;
-      PrivateTmp = true;
-      ProtectHome = true;
-      ProtectSystem = "strict";
-      ReadWritePaths = [ dataDir ];
-      PrivateDevices = true;
-      ProtectKernelTunables = true;
-      ProtectKernelModules = true;
-      ProtectControlGroups = true;
-      RestrictAddressFamilies = [
-        "AF_INET"
-        "AF_INET6"
-        "AF_UNIX"
-      ];
-      RestrictNamespaces = true;
-      LockPersonality = true;
-      CapabilityBoundingSet = [ "" ];
-    };
-  };
-
-  environment.systemPackages = [ vaultHuntersServer ];
-}
+lib.mkMerge [ normal skyblock ]

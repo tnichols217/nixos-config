@@ -175,6 +175,7 @@
         csds = "csds.${addresses.default}";
         sil = "sil.${addresses.default}";
         vaulthunters = "vh.${addresses.default}";
+        vhsb = "vhsb.${addresses.default}";
       };
       ports = {
         ssh = 2200;
