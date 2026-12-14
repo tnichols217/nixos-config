@@ -229,11 +229,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796922919,
-        "narHash": "sha256-oHPbfBPgmJLIFQI4A0FNrJCdyifT1tzUxxdsHIQHzE4=",
+        "lastModified": 1797179865,
+        "narHash": "sha256-EVTtXyijY813CVYBlcxkjuV5UfPBvcAtaAnVFVWPpLo=",
         "owner": "OsiPog",
         "repo": "nix-firefox-addons",
-        "rev": "abf568ed155a9a8045f6c69bc32c78ba454eaf62",
+        "rev": "d2b5b41a6e52fbe02a95ff9cfd625ff3592d5b13",
         "type": "github"
       },
       "original": {
@@ -1352,11 +1352,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796554698,
-        "narHash": "sha256-HD+gzu9E9NDrh3T5CaZiCwP5JRKhu3PpNLgGcw9EtDk=",
+        "lastModified": 1797180189,
+        "narHash": "sha256-hhm/mu8BU4J3NYffSz8I7B/NChaKE8M5kbU0f/xFMGY=",
         "owner": "nix-community",
         "repo": "nix-index-database",
-        "rev": "8b44a868d76dad6f757029e918541b3803a3539d",
+        "rev": "994c41041a6b4f1e58d01fe07f69a881553678e7",
         "type": "github"
       },
       "original": {
@@ -1413,11 +1413,11 @@
         "systems": "systems_6"
       },
       "locked": {
-        "lastModified": 1796911621,
-        "narHash": "sha256-To6q13BgKd+gaqgvA7wIfqDdT4SLa9mHpbeyT1y08fo=",
+        "lastModified": 1797166764,
+        "narHash": "sha256-0aHsI/PYo6FYbxOTLnQo1D4IP6VexYAMXT8Jwk2AK3s=",
         "owner": "Infinidoge",
         "repo": "nix-minecraft",
-        "rev": "0a180b95c03cb7d00129cd553a20e40eb0468663",
+        "rev": "240e0ff4dbdd8f4ad07b24b1e48e6779fafb1aea",
         "type": "github"
       },
       "original": {
@@ -1431,11 +1431,11 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1796911154,
-        "narHash": "sha256-ux8kt1p5AjA9OFT4oFe++igpNt+45tNx1NR4XtCb9xc=",
+        "lastModified": 1797165976,
+        "narHash": "sha256-8lC7A23r1oMKDmWSPeJM7HB/zIAYG+CRub7gHt1gcNw=",
         "owner": "nix-community",
         "repo": "nix-vscode-extensions",
-        "rev": "b77704e6b5445e40ebf7c6a6e5f710981401c26c",
+        "rev": "f3bbb9a85e4e179dd293f8be57fa9aef230151cf",
         "type": "github"
       },
       "original": {
@@ -1469,11 +1469,11 @@
         "optnix": "optnix"
       },
       "locked": {
-        "lastModified": 1785660397,
-        "narHash": "sha256-4T5rGN79nrfOoDG6r4k3jEFmVy2PT1M30sEW+Oc7TU0=",
+        "lastModified": 1797091624,
+        "narHash": "sha256-pbehFTCfg0dG4nirfbVnUs04r32/C2ul36zfbIXYEY4=",
         "owner": "nix-community",
         "repo": "nixos-cli",
-        "rev": "b17047e43eb19a76e2ea5a2f09d558d3b4b3c816",
+        "rev": "3372a2862a2192b3a18c668ffef2321e8d9be96e",
         "type": "github"
       },
       "original": {
@@ -1613,11 +1613,11 @@
     },
     "nixpkgs_6": {
       "locked": {
-        "lastModified": 1796955874,
-        "narHash": "sha256-Cp9flll0WlGs+JNiJbSKSEmRm5LSktk0iMPLIYk7Ba8=",
+        "lastModified": 1797167217,
+        "narHash": "sha256-SLqFLjIXIVGZqYQIufJX9RZ37xT6YQOW2HhmAkyE2RE=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "fcfc24a6d8662cc14837411e5a2bcfbe2161bf2f",
+        "rev": "3584e7fe41e00d8de92772dde2fd18ea69eb3696",
         "type": "github"
       },
       "original": {
@@ -1709,11 +1709,11 @@
     "papirus": {
       "flake": false,
       "locked": {
-        "lastModified": 1795306590,
-        "narHash": "sha256-rDqwXJbvP7dyNfCrC7Z/l5hr/4tnfBX5rTk3cXhlQyk=",
+        "lastModified": 1797164695,
+        "narHash": "sha256-+rmo9sLcvYQ5TTL7y/upTzlwBGSSnd0/3r3wWciPeKc=",
         "owner": "PapirusDevelopmentTeam",
         "repo": "papirus-icon-theme",
-        "rev": "626182cfe885b7eb2dbb7bcae5cde6d8d1048f2f",
+        "rev": "e37bfc3183379430e26bf46769c7e8cd715a8c10",
         "type": "github"
       },
       "original": {
