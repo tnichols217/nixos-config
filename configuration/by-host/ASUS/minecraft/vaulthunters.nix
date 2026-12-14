@@ -254,7 +254,7 @@ let
           # env file is missing.
           rconPassword=""
           if [ -r /var/lib/minecraft/env ]; then
-            . /var/lib/minecraft/env
+            rconPassword=$(sed -n 's/^rconPassword=//p' /var/lib/minecraft/env | head -n 1)
           fi
           if [ -z "''${rconPassword:-}" ]; then
             if [ ! -s "$DATA_DIR/rcon.password" ]; then
