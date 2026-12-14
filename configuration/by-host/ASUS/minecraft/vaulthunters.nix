@@ -164,6 +164,8 @@ let
       skyblock,
     }:
     let
+      rconPort = serverPort + 5;
+
       defaultServerProperties = pkgs.writeText "${name}-server.properties" ''
         allow-flight=true
         difficulty=hard
@@ -188,7 +190,12 @@ let
 
       start = pkgs.writeShellApplication {
         name = name;
-        runtimeInputs = [ pkgs.coreutils ];
+        runtimeInputs = [
+          pkgs.coreutils
+          pkgs.gnused
+          pkgs.gnugrep
+          pkgs.openssl
+        ];
 
         text = ''
           DATA_DIR="''${VAULT_HUNTERS_DATA_DIR:-${dataDir}}"
@@ -241,6 +248,34 @@ let
             cp ${defaultServerProperties} "$DATA_DIR/server.properties"
             chmod u+w "$DATA_DIR/server.properties"
           fi
+
+          # RCON is bound to the container's loopback. Use the shared password
+          # from /var/lib/minecraft/env; keep a per-server fallback in case the
+          # env file is missing.
+          rconPassword=""
+          if [ -r /var/lib/minecraft/env ]; then
+            . /var/lib/minecraft/env
+          fi
+          if [ -z "''${rconPassword:-}" ]; then
+            if [ ! -s "$DATA_DIR/rcon.password" ]; then
+              umask 077
+              ${pkgs.openssl}/bin/openssl rand -hex 16 > "$DATA_DIR/rcon.password"
+            fi
+            rconPassword=$(cat "$DATA_DIR/rcon.password")
+          fi
+          RCON_PASSWORD="$rconPassword"
+          set_prop() {
+            local key="$1"
+            local value="$2"
+            if grep -q "^''${key}=" "$DATA_DIR/server.properties"; then
+              sed -i "s|^''${key}=.*|''${key}=''${value}|" "$DATA_DIR/server.properties"
+            else
+              printf '%s=%s\n' "$key" "$value" >> "$DATA_DIR/server.properties"
+            fi
+          }
+          set_prop enable-rcon true
+          set_prop rcon.port ${toString rconPort}
+          set_prop rcon.password "$RCON_PASSWORD"
 
           read -r -a JVM_ARGS <<< "$JVM_OPTS"
 
@@ -298,7 +333,7 @@ let
         };
       };
 
-      environment.systemPackages = [ start ];
+      environment.systemPackages = [ start pkgs.mcrcon ];
     };
 
   normal = mkServer {

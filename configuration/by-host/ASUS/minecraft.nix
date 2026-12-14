@@ -1,4 +1,4 @@
-{ inputs, addresses, ... }:
+{ pkgs, inputs, addresses, ... }:
 let
   # Kept stable so the bind-mounted data directory always has the same owner.
   minecraftUid = 980;
@@ -47,6 +47,12 @@ in
           hash = "sha256-lpGfiPBRwuQ0tufgLJBeykWhe3vcXIzueOA4vtkD3Zk=";
         };
 
+        velocityRcon = pkgs.fetchurl {
+          name = "velocity-rcon.jar";
+          url = "https://cdn.modrinth.com/data/dNEoLOyo/versions/k4qGGd7e/velocity-rcon4.0.0.jar";
+          hash = "sha256-dXcExg30HKaY92aL5RP8qjygW/Xn3Ukzuy2R5QLM7/I=";
+        };
+
         vanillaTweaks = import ./minecraft/vanilla-tweaks.nix { inherit pkgs; };
 
         jvmOpts = "-Xms2G -Xmx4G -XX:+UseG1GC -XX:+ParallelRefProcEnabled -XX:+AlwaysPreTouch";
@@ -84,7 +90,8 @@ in
           "resource-pack-prompt" = "";
           "allow-nether" = true;
           "server-port" = 25565;
-          "enable-rcon" = false;
+          "enable-rcon" = true;
+          "rcon.password" = "@rconPassword@";
           "sync-chunk-writes" = true;
           "op-permission-level" = 4;
           "prevent-proxy-connections" = false;
@@ -306,6 +313,7 @@ in
         mkServer =
           {
             port,
+            rconPort,
             gamemode,
             seed,
             motd,
@@ -318,6 +326,7 @@ in
 
             serverProperties = baseServerProperties // {
               "server-port" = port;
+              "rcon.port" = rconPort;
               "gamemode" = gamemode;
               "level-seed" = seed;
               "motd" = motd;
@@ -378,6 +387,7 @@ in
           enable = true;
           eula = true;
           dataDir = "/var/lib/minecraft";
+          environmentFile = "/var/lib/minecraft/env";
           openFirewall = false;
 
           servers = {
@@ -476,35 +486,52 @@ in
                   lite-bans-hook = false;
                   storage.method = "yaml";
                 };
+
+                # Local-only RCON endpoint on the proxy. This executes Velocity
+                # commands (server switching, etc.), not backend console commands.
+                "plugins/velocity-rcon/config.yml".value = {
+                  enabled = true;
+                  host = "0.0.0.0";
+                  port = 25580;
+                  password = "@rconPassword@";
+                  allowed-ips = [ "127.0.0.1" "10.233.0.1" ];
+                  max-clients = 3;
+                  response-delay-ms = 100;
+                };
               };
 
               symlinks = {
                 "plugins/Geyser-Velocity.jar" = geyser;
                 "plugins/Ambassador.jar" = ambassador;
                 "plugins/SimpleReconnect.jar" = simpleReconnect;
+                "plugins/velocity-rcon.jar" = velocityRcon;
               };
             };
 
             survival = mkServer {
               port = 25566;
+              rconPort = 25581;
               gamemode = "survival";
               seed = 420;
               motd = "Survival";
             };
             creative = mkServer {
               port = 25567;
+              rconPort = 25582;
               gamemode = "creative";
               seed = 420;
               motd = "Creative";
             };
             csds = mkServer {
               port = 25568;
+              rconPort = 25583;
               gamemode = "creative";
               seed = 420;
               motd = "CSDS 281";
             };
             sil = mkServer {
               port = 25569;
+              rconPort = 25584;
               gamemode = "survival";
               seed = 69420023628519127;
               motd = "Silas";
@@ -563,6 +590,23 @@ in
   systemd.tmpfiles.rules = [
     "d /var/lib/minecraft 0770 ${toString minecraftUid} ${toString minecraftGid} -"
   ];
+
+  # Shared RCON password for every Minecraft server. Kept outside the Nix
+  # store and read by both the nix-minecraft units and the VH start scripts.
+  system.activationScripts.minecraftEnv = {
+    text = ''
+      mkdir -p /var/lib/minecraft
+      chown ${toString minecraftUid}:${toString minecraftGid} /var/lib/minecraft
+      chmod 0770 /var/lib/minecraft
+      umask 077
+      touch /var/lib/minecraft/env
+      if ! grep -q '^rconPassword=' /var/lib/minecraft/env; then
+        printf 'rconPassword=%s\n' "$(${pkgs.openssl}/bin/openssl rand -hex 16)" >> /var/lib/minecraft/env
+      fi
+      chown ${toString minecraftUid}:${toString minecraftGid} /var/lib/minecraft/env
+      chmod 0600 /var/lib/minecraft/env
+    '';
+  };
 
   # Keep the container from reaching host services or other local networks.
   # Its only allowed egress is the public internet (for frp and DNS); players
