@@ -159,6 +159,7 @@ let
       name,
       dataDir,
       serverPort,
+      voicechatPort,
       motd,
       worldType,
       skyblock,
@@ -277,6 +278,18 @@ let
           set_prop rcon.port ${toString rconPort}
           set_prop rcon.password "$RCON_PASSWORD"
 
+          # Both VH instances ship Simple Voice Chat, which binds UDP 24454 by
+          # default. Give each instance its own port so the second server does
+          # not abort on bind.
+          VOICECHAT_CONFIG="$DATA_DIR/config/voicechat/voicechat-server.properties"
+          if [ -f "$VOICECHAT_CONFIG" ]; then
+            if grep -q '^port=' "$VOICECHAT_CONFIG"; then
+              sed -i "s|^port=.*|port=${toString voicechatPort}|" "$VOICECHAT_CONFIG"
+            else
+              printf 'port=%s\n' "${toString voicechatPort}" >> "$VOICECHAT_CONFIG"
+            fi
+          fi
+
           read -r -a JVM_ARGS <<< "$JVM_OPTS"
 
           cd "$DATA_DIR"
@@ -340,6 +353,7 @@ let
     name = "minecraft-vaulthunters";
     dataDir = "/var/lib/minecraft/vaulthunters";
     serverPort = 25570;
+    voicechatPort = 24454;
     motd = "Vault Hunters 3 Remastered ${packVersion}";
     worldType = "default";
     skyblock = false;
@@ -349,6 +363,7 @@ let
     name = "minecraft-vaulthunters-skyblock";
     dataDir = "/var/lib/minecraft/vaulthunters-skyblock";
     serverPort = 25571;
+    voicechatPort = 24455;
     motd = "Vault Hunters 3 Remastered Skyblock ${packVersion}";
     worldType = "the_vault:sky_vaults";
     skyblock = true;
