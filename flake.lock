@@ -229,11 +229,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1797845768,
-        "narHash": "sha256-FQQX8vMM6I8CZyKvs/B+sdi6SZhT+lbRH1fpN3PBZVk=",
+        "lastModified": 1797931842,
+        "narHash": "sha256-BMc8ndm9YLlOo/hkKRxG3zwyjNcWQD/cHyVwU/77Ud0=",
         "owner": "OsiPog",
         "repo": "nix-firefox-addons",
-        "rev": "63ac6b202e749cb7d97c0e1c1ff097dd6fba595a",
+        "rev": "f888b63b8c3b3606fc5f740a6efbc72cb1eed51b",
         "type": "github"
       },
       "original": {
@@ -1613,11 +1613,11 @@
     },
     "nixpkgs_6": {
       "locked": {
-        "lastModified": 1797900593,
-        "narHash": "sha256-zx4WGJxkiRZkkEZcsoNZHa5IxLHNc1c8K36yIhaH0ZI=",
+        "lastModified": 1797958690,
+        "narHash": "sha256-2pJhkEkZ3Pz6KNF1GfdcaPlzGO0WbijWihMIXruUTkY=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "41313869bff02ea15daf55894dbfa311bb6af095",
+        "rev": "ffe81c1c3387509a8f9d2062a62847df3b723caf",
         "type": "github"
       },
       "original": {
