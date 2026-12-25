@@ -229,11 +229,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798103867,
-        "narHash": "sha256-x8cexihauX8TLjkUzcm/LAUXZihQiOb8T72q4u6iYL4=",
+        "lastModified": 1798190953,
+        "narHash": "sha256-9A9U6NQmO6s7pf74t7NsQBMZvf60loMsLF8XyGGLeIs=",
         "owner": "OsiPog",
         "repo": "nix-firefox-addons",
-        "rev": "6c65717a8418fc0a345b917e1604e31af2799d46",
+        "rev": "6fab6f895e8fa78aad8d9975fe108292fd5d93cc",
         "type": "github"
       },
       "original": {
@@ -1413,11 +1413,11 @@
         "systems": "systems_6"
       },
       "locked": {
-        "lastModified": 1798091108,
-        "narHash": "sha256-jZCmbUN0koyCTgTX5vmhxy9l/EXxGmfPH2LaigdxvnI=",
+        "lastModified": 1798176900,
+        "narHash": "sha256-gWkemo1rjglLRDrYQkfVh3PtDx+42Sn2KkVFYPD55G8=",
         "owner": "Infinidoge",
         "repo": "nix-minecraft",
-        "rev": "156dcd0d96acf10792bf6cc0074e93ee6fc5f7b9",
+        "rev": "d09a6dfd1ac953234ff8fe3139786609b5ef7ad7",
         "type": "github"
       },
       "original": {
@@ -1431,11 +1431,11 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1798090793,
-        "narHash": "sha256-Jp5vjhhbxkLofz+5g1VrqKh4j8/jy0kByfDxEALPk40=",
+        "lastModified": 1798176205,
+        "narHash": "sha256-HKnWgwphldVFfs+G2V+0YVHX+LC1ad6aYtTqPGfEfnc=",
         "owner": "nix-community",
         "repo": "nix-vscode-extensions",
-        "rev": "0a162fe6c1afa612a4b48bcaffa7b488d15f73c0",
+        "rev": "7b1f029cd3308e20a0485eda9ea62b88cb1b11dd",
         "type": "github"
       },
       "original": {
