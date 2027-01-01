@@ -229,11 +229,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798710658,
-        "narHash": "sha256-liyOnKmvfCRiBc1GKs6acrvw356u/XDbJZPekiM4AHg=",
+        "lastModified": 1798798230,
+        "narHash": "sha256-0bcufcEx1IaUH9T6aHhb8WQzMSzn9GfJzWf/qS4zcXI=",
         "owner": "OsiPog",
         "repo": "nix-firefox-addons",
-        "rev": "af5001821dc28a34ae2ede90296548c59c235376",
+        "rev": "377b411eb0462b7bb92607344635fe2fe2ed0547",
         "type": "github"
       },
       "original": {
@@ -1413,11 +1413,11 @@
         "systems": "systems_6"
       },
       "locked": {
-        "lastModified": 1798609985,
-        "narHash": "sha256-cxbVaKg325Bvr6MUXotKJIQc2Xd5cgBXbFI52YgW7Uw=",
+        "lastModified": 1798784416,
+        "narHash": "sha256-wyEwHlte2PMOLkvaaqAfGE1rgjBUOlKFU/p4Rjj/+6A=",
         "owner": "Infinidoge",
         "repo": "nix-minecraft",
-        "rev": "2841ef7d6eef05773fb6c84953c8d8ea4ce450f1",
+        "rev": "ff7e6871c368aec29a363af68d896da444bd26de",
         "type": "github"
       },
       "original": {
@@ -1431,11 +1431,11 @@
         "nixpkgs": "nixpkgs_5"
       },
       "locked": {
-        "lastModified": 1798696163,
-        "narHash": "sha256-TTdV4IwAt4lq9yNdW9gTdy5sL5ZnSg8hflCc/GTOlE0=",
+        "lastModified": 1798783508,
+        "narHash": "sha256-ymx984KLIXGo0Ie+4txrRsZyAovELG04e73PvRys/+A=",
         "owner": "nix-community",
         "repo": "nix-vscode-extensions",
-        "rev": "145611b0b816a6bff1317716e2010e14a74e6fef",
+        "rev": "e2b5f2b50736ce48f7cb2a467871669709d2526e",
         "type": "github"
       },
       "original": {
@@ -1613,11 +1613,11 @@
     },
     "nixpkgs_6": {
       "locked": {
-        "lastModified": 1798701357,
-        "narHash": "sha256-WoCT6R+ZPkAmOsc++v7YO1b3BDWU8MNtbJvmJP8fqOg=",
+        "lastModified": 1798783776,
+        "narHash": "sha256-bXMe00y2/tcY55dtrhpCoMai5a9lPYmd61KrD2KsXIA=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "4b0c9d97a80e7f2b77b09b974e8c5786f2ad193e",
+        "rev": "1e83e8e5beccf2eef383524261d1558225a3d083",
         "type": "github"
       },
       "original": {
@@ -1693,11 +1693,11 @@
     "p10k": {
       "flake": false,
       "locked": {
-        "lastModified": 1798722123,
-        "narHash": "sha256-lGl/+C8qJt/bvUS0SOH38EdEBBTlvZ6YoM2si3b5bMQ=",
+        "lastModified": 1798809628,
+        "narHash": "sha256-B/kDlm5mQzpN8jAU/tACkJbq+JJhn1JcmfvNRIvvvxc=",
         "owner": "romkatv",
         "repo": "powerlevel10k",
-        "rev": "5471d762924a2bb94105e0ed199b992daee815e7",
+        "rev": "0e9b7824507d5624cbeb4603a10f9246c6d481ea",
         "type": "github"
       },
       "original": {
